@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>山形県民 人生リトライ - 35歳の同窓会スロット</title>
+  <meta name="description" content="全県一斉35歳同窓会。0歳へタイムリープして6つの能力を育て、霞城セントラル24階をぶち壊せ！山形県民あるある満載の人生シミュレーションスロット。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="山形県民 人生リトライ - 35歳の同窓会スロット" />
+  <meta property="og:description" content="0歳へタイムリープして霞城セントラル全24階を制覇せよ！山形あるある満載の35歳同窓会リベンジスロット。" />
+  <meta property="og:url" content="https://yamagata-jinsei-slot.pages.dev/" />
+  <meta property="og:image" content="https://yamagata-jinsei-slot.pages.dev/assets/kajo/kajo_tower.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="山形県民 人生リトライ - 35歳の同窓会スロット" />
+  <meta name="twitter:description" content="0歳へタイムリープして霞城セントラル24階をぶち壊せ！" />
+  <meta name="twitter:image" content="https://yamagata-jinsei-slot.pages.dev/assets/kajo/kajo_tower.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css?v=70" />
+</head>
+
+<body>
+  <div id="app-shell">
+    <!-- サイドLEDストリップ -->
+    <div class="side-led left"></div>
+    <div class="side-led right"></div>
+
+    <!-- 背景 & アンビエント雪・光パーティクル -->
+    <div id="bg-layer" class="bg-yamagata-fallback"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- ==================== タイトル画面 ==================== -->
+    <section id="screen-title">
+      <div class="title-sunburst"></div>
+
+      <div class="relative z-10 flex items-center justify-between pt-1">
+        <span id="title-best-floor"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0F141D] border border-[#F5C400] text-[#FFE033] font-num text-[11px] font-bold whitespace-nowrap shadow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span>BEST: --F / 24F</span>
+        </span>
+        <div class="flex gap-1.5">
+          <button id="btn-title-ranking" type="button" class="steel-btn text-[#7DD3FC]">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z" />
+            </svg>
+            順位
+          </button>
+          <button id="btn-title-assets" type="button" class="steel-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            素材
+          </button>
+          <button id="btn-title-zukan" type="button" class="steel-btn text-[#FFE033]">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+            図鑑
+          </button>
+        </div>
+      </div>
+
+      <div class="relative z-10 title-card-frame p-4 text-center space-y-2.5 my-auto">
+        <div class="emblem-badge">
+          <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+            <path d="M24 4L38 11L42 42H6L10 11L24 4Z" fill="#2A1E05" stroke="#FFE033" stroke-width="2.6"
+              stroke-linejoin="round" />
+            <path d="M24 14V34M16 19L32 29M32 19L16 29" stroke="#7DD3FC" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="24" cy="24" r="3.5" fill="#FFE033" />
+          </svg>
+        </div>
+
+        <div
+          class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#C80010] border border-[#FFE033] text-white font-impact text-[10px] whitespace-nowrap outline-sm shadow">
+          霞城セントラル全24階・同窓会カースト制覇
+        </div>
+
+        <h1 class="font-impact text-[clamp(26px,7.6vw,34px)] leading-[1.12] text-white outline-lg">
+          山形県民<br><span class="text-[#FFE033]">人生リトライ</span>
+        </h1>
+
+        <div class="flex items-center justify-center gap-2">
+          <span class="h-[2px] w-6 bg-[#38BDF8] rounded"></span>
+          <p class="font-impact text-[clamp(12px,3.8vw,15px)] text-[#7DD3FC] outline-md whitespace-nowrap">35歳の同窓会スロット
+          </p>
+          <span class="h-[2px] w-6 bg-[#38BDF8] rounded"></span>
+        </div>
+
+        <!-- 週間ランキング速報＆TOP3ウィジェット（タップで全順位＆4エリア対抗戦を開く） -->
+        <div id="title-ranking-widget" class="prologue-box text-left space-y-2 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-[10px] font-black text-[#FFE033] tracking-wider">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z" />
+              </svg>
+              <span>WEEKLY RANKING / 今週の速報</span>
+            </div>
+            <span class="inline-flex items-center gap-0.5 text-[10px] font-black text-[#7DD3FC]">
+              <span>全順位・4エリア</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="bg-[#0B0F16]/90 border border-[#334155] rounded-lg py-1 px-1">
+              <div class="text-[8px] font-black text-slate-400">今週の挑戦</div>
+              <div id="title-rank-plays" class="font-num text-xs font-bold text-white">--件</div>
+            </div>
+            <div class="bg-[#1C1606]/90 border border-[#CA8A04] rounded-lg py-1 px-1">
+              <div class="text-[8px] font-black text-[#FDE68A]">24階爆破率</div>
+              <div id="title-rank-boom" class="font-num text-xs font-bold text-[#FFE033]">--%</div>
+            </div>
+            <div class="bg-[#210A0E]/90 border border-[#B91C1C] rounded-lg py-1 px-1">
+              <div class="text-[8px] font-black text-[#FCA5A5]">地下5階転落</div>
+              <div id="title-rank-base" class="font-num text-xs font-bold text-[#FF2E43]">--人</div>
+            </div>
+          </div>
+
+          <div id="title-top3-list" class="space-y-1">
+            <div class="text-[10px] font-bold text-slate-400 text-center py-1">ランキング読込中...</div>
+          </div>
+        </div>
+
+        <!-- プレイヤー名入力欄（空欄なら自動） -->
+        <div class="text-left space-y-1">
+          <label for="input-player-name"
+            class="flex items-center justify-between text-[10px] font-black text-slate-300 px-0.5">
+            <span>あなたの名前（ニックネーム可）</span>
+            <span class="text-[#7DD3FC]">空欄なら自動設定</span>
+          </label>
+          <input id="input-player-name" type="text" maxlength="8" autocomplete="off" placeholder="例：タカシ（空欄OK）"
+            class="name-input" />
+        </div>
+      </div>
+
+      <div class="relative z-10 space-y-2.5">
+        <div class="push-housing">
+          <button id="btn-start-game" type="button"
+            class="btn-push-3d flex items-center justify-center gap-2 font-impact text-[clamp(18px,5.2vw,22px)] text-white outline-lg whitespace-nowrap py-3">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            <span>0歳から人生をやり直す</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-300 outline-sm">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <span>サウンド演出あり（右上の音ボタンで切替可能）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4枚ストーリー・プロローグ画面 ==================== -->
+    <section id="screen-prologue" class="hidden-screen">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="prologue-step-badge"
+            class="px-2.5 py-0.5 rounded bg-[#193354] border border-[#7DD3FC] text-[#7DD3FC] font-num text-[11px] font-bold">PROLOGUE
+            1/4</span>
+          <div id="prologue-dots" class="flex items-center gap-1">
+            <div class="act-dot active"></div>
+            <div class="act-dot"></div>
+            <div class="act-dot"></div>
+            <div class="act-dot"></div>
+          </div>
+        </div>
+        <button id="btn-prologue-skip" type="button" class="steel-btn text-slate-300">スキップ</button>
+      </div>
+
+      <div class="my-auto space-y-3.5">
+        <div id="prologue-img-wrap" class="prologue-visual-frame">
+          <img id="prologue-img" src="assets/kajo/kajo_tower.jpg" alt="プロローグシーン" class="w-full h-full object-cover" />
+        </div>
+
+        <div id="prologue-text-box" class="prologue-story-box cursor-pointer">
+          <div id="prologue-caption" class="font-impact text-xs text-[#FFE033] mb-1.5 tracking-wider">霞城セントラル 24階の伝説
+          </div>
+          <p id="prologue-body" class="text-sm font-bold text-white leading-relaxed min-h-[84px]"></p>
+        </div>
+      </div>
+
+      <button id="btn-prologue-next" type="button" class="btn-gold-action">
+        <span id="btn-prologue-next-lbl">次へ</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="6 4 20 12 6 20 6 4" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- ==================== 遊び方ガイド（TIPS）画面 ==================== -->
+    <section id="screen-howto" class="hidden-screen">
+      <!-- 上部：ゴール宣言 -->
+      <div class="relative z-10 text-center space-y-1.5 pt-1">
+        <span
+          class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#193354] border border-[#7DD3FC] text-[#7DD3FC] font-num text-[11px] font-bold tracking-wider">
+          HOW TO PLAY / 遊び方
+        </span>
+        <h2 class="font-impact text-[clamp(21px,6.2vw,27px)] leading-tight text-[#FFE033] outline-lg">
+          35歳で霞城セントラル<br><span class="text-white">24階をぶち壊せ！！</span>
+        </h2>
+        <p class="text-[11px] font-bold text-slate-200 leading-snug px-2">
+          全14回転のスロットで6つの能力を育て、<br>最上階24階「爆破達成」を目指そう！
+        </p>
+      </div>
+
+      <!-- 中央：レアリティ図解（N -> R -> SSR -> UR） -->
+      <div class="relative z-10 howto-card p-3.5 space-y-2.5 my-auto">
+        <div class="flex items-center justify-between border-b border-white/15 pb-1.5">
+          <span class="font-impact text-xs text-[#FFE033] outline-sm">イベントの当たりやすさ（左上バッジ）</span>
+          <span class="text-[10px] font-black text-[#7DD3FC]">右ほど激アツ！</span>
+        </div>
+
+        <div class="grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-center gap-1">
+          <div class="rar-step rar-n">
+            <div class="rar-tag bg-[#475569] text-white">N</div>
+            <div class="rar-desc">ふつう</div>
+          </div>
+          <svg class="text-slate-400 shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+
+          <div class="rar-step rar-r">
+            <div class="rar-tag bg-[#2563EB] text-white">R</div>
+            <div class="rar-desc">まあまあ</div>
+          </div>
+          <svg class="text-slate-300 shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+
+          <div class="rar-step rar-ssr">
+            <div class="rar-tag bg-[#EAB308] text-black">SSR</div>
+            <div class="rar-desc text-[#FFE033]">大チャンス</div>
+          </div>
+          <svg class="text-[#FFE033] shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+
+          <div class="rar-step rar-ur">
+            <div class="rar-tag rar-tag-ur text-white">UR</div>
+            <div class="rar-desc text-[#FFE033]">超激アツ！</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 bg-[#2A0B0F] border border-[#E60012] rounded-lg px-2.5 py-1.5">
+          <span class="font-impact text-[10px] px-2 py-0.5 rounded bg-[#E60012] text-white shrink-0">BAD</span>
+          <span class="text-[10px] font-bold text-rose-100 leading-tight">ブラック職場や豪雪などピンチ発生！でも逆転チャンスあり</span>
+        </div>
+
+        <!-- 下部解説：操作ボタンの役割 -->
+        <div class="pt-1 border-t border-white/15 space-y-2">
+          <div class="flex items-center gap-2.5 bg-[#0D121B] border border-[#3E495C] rounded-xl p-2.5">
+            <div
+              class="px-2.5 py-1.5 rounded-lg bg-gradient-to-b from-[#F72B3B] to-[#8A000B] border border-[#FF9EA6] font-impact text-[11px] text-white whitespace-nowrap shrink-0 shadow">
+              回す！(PUSH)
+            </div>
+            <div class="min-w-0">
+              <div class="font-impact text-xs text-[#FFE033]">ガンガン回せ！</div>
+              <div class="text-[10px] font-bold text-slate-200 leading-snug">押すたびに年齢が進み、身長・学力・年収などが決まる！</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 bg-[#0D121B] border border-[#3E495C] rounded-xl p-2.5">
+            <div
+              class="px-2 py-1.5 rounded-lg bg-gradient-to-b from-[#434E61] to-[#1A202B] border border-[#94A3B8] text-center shrink-0 shadow">
+              <div class="text-[10px] font-black text-white leading-none">タイムリープ</div>
+              <div class="font-num text-[10px] font-bold text-[#FFE033] leading-none mt-0.5">(残2)</div>
+            </div>
+            <div class="min-w-0">
+              <div class="font-impact text-xs text-[#7DD3FC]">ゲーム中で全2回まで発動可能！</div>
+              <div class="text-[10px] font-bold text-slate-200 leading-snug">悪い結果が出ても全2回まで直前のターンへ時を巻き戻せる！</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- スタートボタン -->
+      <div class="relative z-10">
+        <div class="push-housing">
+          <button id="btn-howto-start" type="button"
+            class="btn-push-3d flex items-center justify-center gap-2 font-impact text-[clamp(17px,5vw,21px)] text-white outline-lg whitespace-nowrap py-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            <span>わかった！0歳からスタート！</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 筐体ヘッダー ==================== -->
+    <header class="cabinet-header">
+      <div class="lcd-lamp">
+        <span id="hdr-age" class="font-num text-sm font-bold text-[#FFE033] whitespace-nowrap">0歳</span>
+        <span id="hdr-area"
+          class="px-1.5 py-0.5 rounded bg-[#1A3152] border border-[#5D82B5] text-[10px] font-black text-white whitespace-nowrap">山形</span>
+        <span id="hdr-turn" class="font-num text-xs font-bold text-slate-200 whitespace-nowrap">01/14</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-fast" type="button" class="steel-btn" title="速度切替">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 19 22 12 13 5 13 19" />
+            <polygon points="2 19 11 12 2 5 2 19" />
+          </svg>
+          <span id="lbl-fast">標準</span>
+        </button>
+        <button id="btn-sound" type="button" class="steel-btn" title="サウンド切替">
+          <svg id="ico-sound" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <span id="lbl-sound">ON</span>
+        </button>
+        <button id="btn-assets" type="button" class="steel-btn" title="素材設定">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
+          </svg>
+        </button>
+        <button id="btn-zukan" type="button" class="steel-btn text-[#FFE033]" title="山形人生図鑑">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span>図鑑</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== ステージバー & タイムライン ==================== -->
+    <div class="stage-wrapper">
+      <div class="stage-bar">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-[#FFE033] shrink-0"></span>
+            <span id="stage-label"
+              class="font-impact text-xs text-[#FFE033] outline-sm whitespace-nowrap overflow-hidden text-ellipsis">0歳・山形に生まれる</span>
+          </div>
+        </div>
+        <div id="life-track" class="life-track"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 6パラメータ・メーターグリッド（JSで自動生成） ==================== -->
+    <main id="meter-grid" class="meter-grid"></main>
+
+    <!-- ==================== ボトムコントロールコンソール ==================== -->
+    <footer class="cabinet-console space-y-2">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <span class="text-[10px] font-black text-slate-300 whitespace-nowrap shrink-0 tracking-wider">保留</span>
+        <div id="orb-row" class="flex items-center gap-1.5 shrink-0"></div>
+        <span id="next-preview"
+          class="text-[11px] font-bold text-[#7DD3FC] whitespace-nowrap overflow-hidden text-ellipsis text-right flex-1">次:誕生</span>
+      </div>
+      <div class="flex items-stretch gap-2.5">
+        <div class="w-[33%] retry-housing">
+          <button id="btn-retry" type="button" disabled class="btn-retry-steel">
+            <div class="flex items-center gap-1">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              <span class="text-[10px] font-black text-white leading-none whitespace-nowrap">タイムリープ</span>
+            </div>
+            <span id="retry-count"
+              class="font-num text-xs font-bold text-[#FFE033] leading-none mt-1 whitespace-nowrap">(残2)</span>
+          </button>
+        </div>
+        <div class="flex-1 push-housing">
+          <button id="btn-push" type="button"
+            class="btn-push-3d flex items-center justify-center gap-2 font-impact text-[clamp(18px,5.2vw,23px)] text-white outline-lg whitespace-nowrap">
+            <span id="btn-push-label">回す！(PUSH)</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ==================== 0歳・赤ちゃんスカウター＆タイムリープ体験モーダル ==================== -->
+    <div id="modal-birth-scouter" class="overlay-modal" style="z-index: 265;">
+      <div class="modal-scroll-box modal-anim">
+        <div class="cabinet-modal-panel border-[3px] border-[#38BDF8] p-3.5 space-y-2.5 text-center overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span id="birth-scouter-rar" class="font-impact text-xs px-2 py-0.5 rounded bg-black text-[#FFE033] border border-white">R</span>
+              <span class="font-impact text-xs text-white outline-sm">0歳・初期スペック確定</span>
+            </div>
+            <span id="birth-scouter-status" class="font-num text-[10px] font-bold text-[#38BDF8] tracking-wider">SCANNING...</span>
+          </div>
+
+          <div id="birth-scouter-stage" class="scouter-stage cursor-pointer">
+            <img src="assets/kajo/kajo_baby.jpg" alt="0歳の主人公" class="scouter-img baby-scouter-img" />
+            <div class="scouter-grid-tint"></div>
+            <div id="birth-scouter-scanline" class="scouter-scanline"></div>
+            <div id="birth-scouter-reticle" class="scouter-reticle baby-target">
+              <svg viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="42" stroke="#38BDF8" stroke-width="2.2" stroke-dasharray="14 8" />
+                <circle cx="50" cy="50" r="28" stroke="#FFE033" stroke-width="1.6" stroke-dasharray="6 6" />
+                <line x1="50" y1="2" x2="50" y2="18" stroke="#FFE033" stroke-width="2.2" />
+                <line x1="50" y1="82" x2="50" y2="98" stroke="#FFE033" stroke-width="2.2" />
+                <line x1="2" y1="50" x2="18" y2="50" stroke="#FFE033" stroke-width="2.2" />
+                <line x1="82" y1="50" x2="98" y2="50" stroke="#FFE033" stroke-width="2.2" />
+              </svg>
+            </div>
+            <div class="scouter-hud baby-hud">
+              <div class="scouter-hud-head">
+                <span class="scouter-dot"></span>
+                <span id="birth-scouter-name" class="font-num text-[10px] font-bold text-[#7DD3FC] truncate">0YO / BIRTH</span>
+              </div>
+              <div id="birth-scouter-rows" class="scouter-rows"></div>
+              <div class="scouter-power-box locked">
+                <span class="text-[9px] font-black text-[#FFE033] tracking-wider">目標</span>
+                <span class="font-impact text-[11px] text-[#FFE033] leading-none">霞城24F爆破</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[#0B0F16] border border-[#3E4756] rounded-xl px-3 py-2 text-left space-y-1">
+            <div id="birth-scouter-title" class="font-impact text-xs text-[#FFE033] leading-snug"></div>
+            <p id="birth-scouter-desc" class="text-[11px] font-bold text-slate-200 leading-snug"></p>
+            <p class="text-[10px] font-bold text-[#7DD3FC] pt-0.5 border-t border-white/10">
+              ヒント：納得いかなければ左の「タイムリープ」で0歳からやり直せる！（ゲーム中2回まで）
+            </p>
+          </div>
+
+          <div class="flex items-stretch gap-2">
+            <div class="w-[38%] retry-housing">
+              <button id="btn-birth-leap" type="button" disabled class="btn-retry-steel">
+                <div class="flex items-center gap-1">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" /></svg>
+                  <span class="text-[10px] font-black text-white leading-none whitespace-nowrap">タイムリープ</span>
+                </div>
+                <span id="birth-leap-count" class="font-num text-xs font-bold text-[#FFE033] leading-none mt-1 whitespace-nowrap">(残2)</span>
+              </button>
+            </div>
+            <div class="flex-1 push-housing">
+              <button id="btn-birth-go" type="button" disabled class="btn-push-3d flex items-center justify-center gap-1.5 font-impact text-[clamp(15px,4.5vw,18px)] text-white outline-lg whitespace-nowrap py-3">
+                <span id="btn-birth-go-lbl">解析中...</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== イベント結果モーダル ==================== -->
+    <div id="modal-event" class="overlay-modal" style="z-index: 260;">
+      <div class="modal-scroll-box modal-anim">
+        <div id="event-panel" class="cabinet-modal-panel border-[3px] border-[#F5C400] overflow-hidden">
+          <div id="event-sheen" class="ev-sheen hidden"></div>
+          <div id="event-header"
+            class="relative z-10 px-3.5 py-2.5 flex items-center justify-between gap-2 border-b-2 border-black bg-[#CA8A04]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="event-rar"
+                class="font-impact text-xs px-2.5 py-0.5 rounded bg-black text-[#FFE033] border border-white whitespace-nowrap shrink-0">UR</span>
+              <span id="event-stage"
+                class="font-impact text-xs text-white outline-sm whitespace-nowrap overflow-hidden text-ellipsis">0歳・山形に生まれる</span>
+            </div>
+            <span id="event-rar-note"
+              class="font-impact text-[10px] px-2 py-0.5 rounded bg-black/50 text-white whitespace-nowrap hidden">大当たり</span>
+          </div>
+          <div class="relative z-10 p-4 space-y-3 text-center">
+            <div id="event-scene-wrap" class="event-scene-wrap hidden">
+              <img id="event-scene-img" alt="イベントシーン" class="event-scene-img" />
+            </div>
+            <h2 id="event-title" class="font-impact text-[clamp(18px,5.2vw,22px)] text-white outline-md leading-snug">
+            </h2>
+            <div id="event-desc"
+              class="bg-[#0D1119]/90 border border-[#3E4756] rounded-xl p-3.5 text-xs font-bold text-slate-100 leading-relaxed text-left">
+            </div>
+            <div id="event-deltas" class="flex flex-wrap justify-center gap-1.5"></div>
+            <button id="btn-event-next" type="button" class="btn-gold-action">
+              <span>タップして次へ</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 分岐選択モーダル ==================== -->
+    <div id="modal-choice" class="overlay-modal" style="z-index: 270;">
+      <div class="modal-scroll-box modal-anim">
+        <div class="cabinet-modal-panel border-[3px] border-[#38BDF8] p-4 space-y-3.5">
+          <div class="text-center space-y-1">
+            <span id="choice-badge"
+              class="inline-block px-3 py-0.5 rounded-full bg-[#193354] border border-[#7DD3FC] text-[#7DD3FC] font-impact text-[11px] whitespace-nowrap">人生の分岐</span>
+            <h2 id="choice-title" class="font-impact text-lg text-white outline-md"></h2>
+            <p id="choice-sub" class="text-xs font-bold text-slate-300"></p>
+          </div>
+          <div id="choice-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 35歳・霞城セントラル決戦導入モーダル（スカウター解析HUD） ==================== -->
+    <div id="modal-kajo-intro" class="overlay-modal" style="z-index: 280;">
+      <div class="modal-scroll-box modal-anim">
+        <div class="cabinet-modal-panel border-[3px] border-[#FFE033] p-3.5 space-y-3 text-center overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#3B2E0D] border border-[#FFE033] text-[#FFE033] font-impact text-[10px] whitespace-nowrap">FINAL CLIMAX / 35歳同窓会</span>
+            <span id="scouter-status-tag" class="font-num text-[10px] font-bold text-[#38BDF8] tracking-wider">SCANNING...</span>
+          </div>
+
+          <div id="scouter-stage" class="scouter-stage cursor-pointer">
+            <img src="assets/kajo/kajo_enter.jpg" alt="35歳の主人公・同窓会会場へ" class="scouter-img" />
+            <div class="scouter-grid-tint"></div>
+            <div id="scouter-scanline" class="scouter-scanline"></div>
+
+            <div id="scouter-reticle" class="scouter-reticle">
+              <svg viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="42" stroke="#38BDF8" stroke-width="2.2" stroke-dasharray="14 8" />
+                <circle cx="50" cy="50" r="28" stroke="#FFE033" stroke-width="1.6" stroke-dasharray="6 6" />
+                <line x1="50" y1="2" x2="50" y2="18" stroke="#FFE033" stroke-width="2.2" />
+                <line x1="50" y1="82" x2="50" y2="98" stroke="#FFE033" stroke-width="2.2" />
+                <line x1="2" y1="50" x2="18" y2="50" stroke="#FFE033" stroke-width="2.2" />
+                <line x1="82" y1="50" x2="98" y2="50" stroke="#FFE033" stroke-width="2.2" />
+              </svg>
+            </div>
+
+            <div class="scouter-hud">
+              <div class="scouter-hud-head">
+                <span class="scouter-dot"></span>
+                <span id="scouter-name-lbl" class="font-num text-[10px] font-bold text-[#7DD3FC] truncate">TARGET: 35YO</span>
+              </div>
+              <div id="scouter-rows" class="scouter-rows"></div>
+              <div id="scouter-power-box" class="scouter-power-box">
+                <span class="text-[9px] font-black text-[#FFE033] tracking-wider">総合戦闘力</span>
+                <span id="scouter-power-val" class="font-num text-base font-bold text-[#FFE033] leading-none">-----</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 成立コンボ：ダン！ダン！ダン！連打表示エリア -->
+          <div id="scouter-combo-box" class="scouter-combo-box">
+            <div class="flex items-center justify-between text-[10px] font-black mb-1">
+              <span class="text-[#FFE033] tracking-wider">発動コンボ</span>
+              <span id="scouter-combo-count" class="font-num text-[#7DD3FC]">CHECKING...</span>
+            </div>
+            <div id="scouter-combo-list" class="flex flex-wrap gap-1.5 min-h-[24px] items-center"></div>
+          </div>
+
+          <p id="kajo-intro-msg" class="text-[11px] font-bold text-slate-200 leading-relaxed bg-[#0B0F16] border border-[#3E4756] rounded-xl px-3 py-2 text-left">
+            あの屈辱の夜から35年をやり直した。仕上がったこのスペックで、霞城セントラル24階をぶち壊せ！！
+          </p>
+
+          <div id="kajo-enter-housing" class="push-housing">
+            <button id="btn-kajo-enter" type="button" disabled class="btn-push-3d flex items-center justify-center gap-2 font-impact text-[clamp(16px,4.8vw,20px)] text-white outline-lg whitespace-nowrap py-3.5">
+              <span id="btn-kajo-enter-lbl">最終ステータス解析中...</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 35歳・霞城セントラル 縦型24階タワー突破モーダル ==================== -->
+    <div id="modal-kajo" class="overlay-modal" style="z-index: 285;">
+      <div class="modal-scroll-box modal-anim">
+        <div id="kajo-panel"
+          class="cabinet-modal-panel border-[3px] border-[#F5C400] p-3.5 space-y-2.5 text-center overflow-hidden relative">
+          <!-- 上部ヘッダー：現在階デカ表示 -->
+          <div
+            class="flex items-center justify-between gap-2 bg-[#090C12] border border-[#4B5B73] rounded-xl px-3 py-2">
+            <div class="text-left">
+              <div class="text-[9px] font-black text-[#7DD3FC] tracking-wider">KAJO CENTRAL / 24F</div>
+              <div id="kajo-floor-tier" class="font-impact text-xs text-white">1階・エントランス</div>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="kajo-floor-num"
+                class="font-num text-[clamp(34px,10vw,46px)] font-bold leading-none text-[#FFE033] outline-lg">01</span>
+              <span class="font-impact text-base text-white outline-sm">階</span>
+              <span class="font-num text-xs font-bold text-slate-400">/24F</span>
+            </div>
+          </div>
+
+          <!-- メイン：縦型タワー昇降ビューポート（本当に縦に登っていくデザイン） -->
+          <div id="kajo-tower-viewport" class="kajo-tower-viewport">
+            <img id="kajo-bg-img" src="assets/kajo/kajo_tower.jpg" alt="霞城セントラル" class="kajo-bg-img" />
+            <div class="kajo-center-beam"></div>
+            <div id="kajo-tower-track" class="kajo-tower-track"></div>
+            <div id="kajo-call-overlay" class="kajo-call-overlay">
+              <div id="kajo-call-sub" class="font-impact text-xs text-[#FFE033] outline-md"></div>
+              <div id="kajo-call-main" class="font-impact text-[clamp(26px,8vw,38px)] text-white outline-lg"></div>
+            </div>
+          </div>
+
+          <!-- 状況テキスト -->
+          <div id="kajo-log"
+            class="bg-[#0B0F16] border border-[#3E4756] rounded-xl p-2.5 text-xs font-bold text-slate-100 leading-relaxed min-h-[48px] flex items-center justify-center">
+            1階から最上階24階へ駆け上がれ！！
+          </div>
+
+          <!-- 24階到達時専用：特大「爆破ボタン」 -->
+          <div id="kajo-boom-wrap" class="push-housing boom-housing hidden">
+            <button id="btn-kajo-boom" type="button"
+              class="btn-push-3d btn-boom-3d flex items-center justify-center gap-2 font-impact text-[clamp(18px,5.4vw,22px)] text-white outline-lg whitespace-nowrap py-3.5">
+              <span>24階を爆破する！！(PUSH)</span>
+            </button>
+          </div>
+
+          <!-- 次へボタン -->
+          <button id="btn-kajo-next" type="button" class="btn-gold-action hidden">
+            <span id="btn-kajo-next-lbl">結果へ進む</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 35歳ホロトレカ（リザルト）モーダル ==================== -->
+    <div id="modal-result" class="overlay-modal" style="z-index: 300;">
+      <div class="modal-scroll-box modal-anim space-y-2.5">
+        <div class="tc-perspective">
+          <div id="tc-card" class="tc-card-base rounded-2xl overflow-hidden tc-win">
+            <img id="tc-bg-art" src="assets/kajo/end_mid.jpg" alt="" class="tc-bg-art" />
+            <div class="tc-holo-overlay"></div>
+            <div id="tc-caution" class="caution-stripe hidden"></div>
+            <div class="relative z-10 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span id="tc-rank-badge"
+                  class="stamp-anim font-impact text-sm px-2.5 py-0.5 rounded bg-black border-2 border-[#FFE033] text-[#FFE033] whitespace-nowrap">勝利</span>
+                <span id="tc-serial" class="font-num text-[11px] font-bold text-slate-200 whitespace-nowrap">NO.001 /
+                  村山エリア</span>
+              </div>
+              <div class="text-center border-y border-white/25 py-1.5">
+                <div id="tc-player-name" class="text-[10px] font-black text-[#FDE68A] tracking-wider">タカシ（35歳）・最終称号
+                </div>
+                <div id="tc-floor-banner" class="font-impact text-xs text-[#FFE033] outline-sm mt-0.5">霞城セントラル 24F
+                  爆破達成！！</div>
+                <h2 id="tc-title"
+                  class="font-impact text-[clamp(17px,4.8vw,21px)] text-white outline-md leading-tight mt-0.5"></h2>
+              </div>
+              <div id="tc-end-stage" class="tc-end-stage">
+                <img id="tc-end-img" src="assets/kajo/end_mid.jpg" alt="エンディングシーン" class="tc-end-img" />
+                <div class="tc-end-shade"></div>
+                <div id="tc-end-quote" class="tc-end-quote outline-lg">「まあ、こんな人生もアリか...」</div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 items-center bg-[#0B0F16]/95 rounded-xl p-2 border border-[#4B5565]">
+                <div class="flex items-center justify-center"><svg id="tc-radar" viewBox="0 0 180 180"
+                    class="w-[138px] h-[138px]"></svg></div>
+                <div class="space-y-1.5">
+                  <div class="bg-[#161C26] rounded-lg p-1.5 border border-[#F5C400]">
+                    <div class="text-[9px] font-black text-slate-300">35歳・推定年収</div>
+                    <div id="tc-income"
+                      class="font-num text-xl font-bold text-[#FFE033] leading-none mt-0.5 whitespace-nowrap">450万円
+                    </div>
+                    <div id="tc-tokyo-eq" class="text-[9px] font-bold text-[#6EE7B7] mt-0.5 whitespace-nowrap">東京換算
+                      約560万</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1">
+                    <div class="bg-[#161C26] rounded-lg p-1.5 border border-[#444E5E]">
+                      <div class="text-[9px] font-black text-slate-400">心の余裕</div>
+                      <div id="tc-qol" class="font-num text-sm font-bold text-[#6EE7B7] whitespace-nowrap">72</div>
+                    </div>
+                    <div class="bg-[#161C26] rounded-lg p-1.5 border border-[#444E5E]">
+                      <div class="text-[9px] font-black text-slate-400">偏差値</div>
+                      <div id="tc-study" class="font-num text-sm font-bold text-[#A5B4FC] whitespace-nowrap">58</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="tc-resume-grid" class="grid grid-cols-2 gap-1.5"></div>
+              <div id="tc-combos" class="flex flex-wrap gap-1"></div>
+              <div class="bg-[#0B0F16]/95 border border-[#F5C400] rounded-xl p-2.5">
+                <div class="text-[10px] font-black text-[#FFE033] mb-0.5">二次会での裏評価（同級生の声）</div>
+                <p id="tc-gossip" class="text-xs font-bold text-white leading-snug"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-2 pb-1">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-export-png" type="button"
+              class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#FFE033] text-black font-impact text-xs whitespace-nowrap border-2 border-black"
+              style="box-shadow: 0 3px 0 #000;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>画像を保存 (PNG)</span>
+            </button>
+            <button id="btn-copy-share" type="button"
+              class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#0284C7] text-white font-impact text-xs whitespace-nowrap border-2 border-[#7DD3FC] outline-sm"
+              style="box-shadow: 0 3px 0 #000;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              <span>シェア文をコピー</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-result-ranking" type="button" class="steel-btn py-2.5 text-xs text-[#7DD3FC]">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z" />
+              </svg>
+              <span>週間順位</span>
+            </button>
+            <button id="btn-result-zukan" type="button" class="steel-btn py-2.5 text-xs text-[#FFE033]">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+              <span>図鑑</span>
+            </button>
+            <button id="btn-back-title" type="button" class="steel-btn py-2.5 text-xs text-slate-200">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5L12 3l9 7.5" />
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+              </svg>
+              <span>タイトル</span>
+            </button>
+          </div>
+          <div class="push-housing">
+            <button id="btn-play-again" type="button"
+              class="btn-push-3d font-impact text-sm text-white outline-md whitespace-nowrap py-2.5 min-h-[44px]">0歳からやり直す</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PNG / 図鑑 / 素材モーダル ==================== -->
+    <div id="modal-png" class="overlay-modal" style="z-index: 350;">
+      <div class="modal-scroll-box modal-anim">
+        <div class="cabinet-modal-panel border-2 border-[#FFE033] p-3.5 space-y-3 text-center">
+          <div class="text-xs font-black text-[#FFE033]">画像を長押しして保存できます</div>
+          <img id="png-preview-img" alt="35歳トレカ"
+            class="w-full max-w-[280px] mx-auto rounded-xl border-2 border-[#697486]" />
+          <button id="btn-png-close" type="button"
+            class="w-full py-2.5 rounded-xl bg-[#3A4250] border-2 border-[#808DA3] text-white font-impact text-sm">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 週間ハイスコア＆4エリア対抗戦モーダル ==================== -->
+    <div id="modal-ranking" class="overlay-modal" style="z-index: 325;">
+      <div class="modal-scroll-box modal-anim">
+        <div class="cabinet-modal-panel border-2 border-[#38BDF8] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <svg class="text-[#FFE033] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z" />
+              </svg>
+              <h2 class="font-impact text-sm text-[#FFE033] whitespace-nowrap">週間ハイスコア＆対抗戦</h2>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="ranking-mode-badge"
+                class="px-2 py-0.5 rounded text-[9px] font-num font-bold bg-[#193354] border border-[#38BDF8] text-[#7DD3FC]">LOADING</span>
+              <button id="btn-ranking-refresh" type="button" class="steel-btn px-2 py-1 text-[10px]">更新</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[10px] font-bold text-slate-300 px-0.5">
+            <span id="ranking-week-label">今週の集計（毎週月曜 0:00 自動リセット）</span>
+            <span id="ranking-my-rank" class="text-[#FFE033]"></span>
+          </div>
+
+          <!-- リアルタイム全体集計（プレイ数 / 24階爆破率 / 地下5階転落者数） -->
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="bg-[#0B0F16] border border-[#3E4756] rounded-lg py-1.5 px-1">
+              <div class="text-[9px] font-black text-slate-400">今週の挑戦</div>
+              <div id="rank-stat-plays" class="font-num text-base font-bold text-white leading-tight mt-0.5">0件</div>
+              <div id="rank-stat-avg" class="text-[9px] font-bold text-[#7DD3FC]">平均 --F</div>
+            </div>
+            <div class="bg-[#1C1606] border border-[#F5C400] rounded-lg py-1.5 px-1">
+              <div class="text-[9px] font-black text-[#FDE68A]">24階爆破率</div>
+              <div id="rank-stat-boom" class="font-num text-base font-bold text-[#FFE033] leading-tight mt-0.5">0.0%</div>
+              <div id="rank-stat-boom-cnt" class="text-[9px] font-bold text-slate-300">0人達成</div>
+            </div>
+            <div class="bg-[#210A0E] border border-[#E60012] rounded-lg py-1.5 px-1">
+              <div class="text-[9px] font-black text-[#FCA5A5]">地下5階転落</div>
+              <div id="rank-stat-base" class="font-num text-base font-bold text-[#FF2E43] leading-tight mt-0.5">0人</div>
+              <div class="text-[9px] font-bold text-rose-200">二次会犠牲者</div>
+            </div>
+          </div>
+
+          <!-- タブ切替：全国TOP20 / 山形4エリア対抗戦 -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="tab-rank-top" type="button" class="rank-tab active">全国 TOP20</button>
+            <button id="tab-rank-area" type="button" class="rank-tab">山形4エリア対抗戦</button>
+          </div>
+
+          <div id="ranking-panel-top" class="space-y-1.5 max-h-[46dvh] overflow-y-auto pr-1"></div>
+          <div id="ranking-panel-area" class="space-y-2 max-h-[46dvh] overflow-y-auto pr-1 hidden"></div>
+
+          <button id="btn-ranking-close" type="button"
+            class="w-full py-2.5 rounded-xl bg-[#3A4250] border-2 border-[#808DA3] text-white font-impact text-sm">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-zukan" class="overlay-modal" style="z-index: 320;">
+      <div class="modal-scroll-box modal-anim">
+        <div class="cabinet-modal-panel border-2 border-[#FFE033] p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-white/15 pb-2">
+            <div class="flex items-center gap-1.5">
+              <svg class="text-[#FFE033]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.4">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+              <h2 class="font-impact text-base text-[#FFE033] whitespace-nowrap">山形人生図鑑</h2>
+            </div>
+            <span id="zukan-count" class="font-num text-xs font-bold text-[#7DD3FC] whitespace-nowrap">0 / 24</span>
+          </div>
+          <div id="zukan-list" class="space-y-1.5 max-h-[60dvh] overflow-y-auto pr-1"></div>
+          <button id="btn-zukan-close" type="button"
+            class="w-full py-2.5 rounded-xl bg-[#3A4250] border-2 border-[#808DA3] text-white font-impact text-sm">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-assets" class="overlay-modal" style="z-index: 330;">
+      <div class="modal-scroll-box modal-anim">
+        <div class="cabinet-modal-panel border-2 border-[#38BDF8] p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-white/15 pb-2">
+            <h2 class="font-impact text-base text-[#7DD3FC] whitespace-nowrap">素材設定 (自動保存)</h2>
+            <button id="btn-assets-reset" type="button" class="steel-btn text-[#FCA5A5]">全リセット</button>
+          </div>
+          <p class="text-[11px] font-bold text-slate-300 leading-snug">5スロットにお好みの画像を登録するとIndexedDBへ自動保存され、次回も反映されます。</p>
+          <div id="asset-slots" class="space-y-2"></div>
+          <button id="btn-assets-close" type="button"
+            class="w-full py-2.5 rounded-xl bg-[#3A4250] border-2 border-[#808DA3] text-white font-impact text-sm">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== カットイン & 演出レイヤー ==================== -->
+    <div id="overlay-cutin">
+      <div class="cutin-rays"></div>
+      <div class="cutin-shockwave"></div>
+      <div class="cutin-shockwave wave2"></div>
+      <div id="cutin-banner" class="cutin-slash cutin-theme-red">
+        <div id="cutin-sub" class="font-impact text-sm text-[#FFE033] outline-md"></div>
+        <div id="cutin-title" class="font-impact text-[clamp(24px,7.2vw,34px)] text-white outline-lg mt-1.5"></div>
+      </div>
+      <div id="cutin-tap-prompt" class="cutin-tap-prompt">
+        <span>タップして次へ</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="6 4 20 12 6 20 6 4" />
+        </svg>
+      </div>
+    </div>
+
+    <div id="fx-vignette"></div>
+    <canvas id="fx-canvas"></canvas>
+    <div id="fx-shatter">
+      <svg viewBox="0 0 400 700" preserveAspectRatio="none">
+        <path
+          d="M200 350 L120 180 L40 60 M200 350 L290 160 L370 30 M200 350 L360 320 L400 280 M200 350 L310 530 L380 670 M200 350 L110 520 L25 660 M200 350 L45 360 L0 390"
+          stroke-width="5" stroke-linecap="round" />
+        <path
+          d="M120 180 L210 120 L290 160 M290 160 L325 270 L360 320 M310 530 L205 585 L110 520 M110 520 L75 420 L45 360"
+          stroke-width="2.5" />
+        <circle cx="200" cy="350" r="18" fill="rgba(255,255,255,0.85)" stroke="none" />
+      </svg>
+    </div>
+    <div id="overlay-verdict">
+      <div id="verdict-lead" class="font-impact text-base text-[#7DD3FC] outline-md tracking-wider">35歳・同窓会の最終評価は...
+      </div>
+      <div id="verdict-stamp-big" class="verdict-stamp-big text-[#FFE033] outline-lg">完全勝利</div>
+      <div id="verdict-sub-big"
+        class="font-impact text-sm text-white outline-md opacity-0 transition-opacity duration-300"></div>
+    </div>
+    <div id="fx-timeleap">
+      <div class="vortex-swirl"></div>
+      <div class="rewind-ring"></div>
+      <div id="timeleap-age" class="relative z-10 font-num text-6xl font-bold text-[#FFE033] outline-lg">35歳</div>
+      <div class="relative z-10 font-impact text-sm text-[#7DD3FC] outline-md tracking-wider">時間を巻き戻している...</div>
+    </div>
+    <div id="fx-rewind">
+      <div class="vortex-swirl fast"></div>
+      <div class="vortex-rings"></div>
+      <div class="rewind-ring"></div>
+      <div class="relative z-10 font-impact text-2xl text-[#FFE033] outline-lg">タイムリープ！！</div>
+      <div class="relative z-10 font-num text-xs font-bold text-[#7DD3FC] tracking-widest outline-sm">TIME LEAP -
+        REWINDING</div>
+    </div>
+    <!-- ==================== コンボ前面「バン！！」ポップオーバーレイ ==================== -->
+    <div id="overlay-combo-pop">
+      <div id="combo-pop-card" class="combo-pop-card">
+        <div id="combo-pop-kicker" class="font-impact text-xs text-[#FFE033] tracking-widest outline-sm">COMBO ACTIVATED!!</div>
+        <div id="combo-pop-name" class="font-impact text-[clamp(22px,6.8vw,32px)] text-white outline-lg mt-1">【雪国完全体】</div>
+        <div id="combo-pop-cond" class="text-[11px] font-bold text-slate-200 mt-1.5"></div>
+      </div>
+    </div>
+
+    <!-- ==================== ウェーブ開始「10歳・バン！バン！」年齢告知オーバーレイ ==================== -->
+    <div id="overlay-age-banner">
+      <div class="age-banner-strip">
+        <div class="age-banner-row">
+          <span id="age-banner-num" class="age-chunk age-num">10</span>
+          <span id="age-banner-unit" class="age-chunk age-unit">歳</span>
+        </div>
+        <div id="age-banner-sub" class="age-banner-sub">小学校時代</div>
+      </div>
+    </div>
+
+    <!-- ==================== ジャンプ漫画風「ドクン...！！」演出オーバーレイ ==================== -->
+    <div id="overlay-dokun">
+      <div class="dokun-frame">
+        <img id="dokun-bg-img" src="assets/kajo/kajo_enter.jpg" alt="決戦の鼓動" class="dokun-manga-bg" />
+        <div class="dokun-halftone"></div>
+        <svg class="dokun-speedlines" viewBox="0 0 400 700" preserveAspectRatio="none">
+          <g fill="#000000">
+            <polygon points="270,210 0,0 48,0" />
+            <polygon points="270,210 105,0 140,0" />
+            <polygon points="270,210 198,0 222,0" />
+            <polygon points="270,210 278,0 306,0" />
+            <polygon points="270,210 356,0 400,0" />
+            <polygon points="270,210 400,65 400,112" />
+            <polygon points="270,210 400,175 400,218" />
+            <polygon points="270,210 400,285 400,335" />
+            <polygon points="270,210 400,425 400,490" />
+            <polygon points="270,210 400,595 400,700 340,700" />
+            <polygon points="270,210 280,700 238,700" />
+            <polygon points="270,210 184,700 138,700" />
+            <polygon points="270,210 82,700 22,700" />
+            <polygon points="270,210 0,625 0,555" />
+            <polygon points="270,210 0,468 0,408" />
+            <polygon points="270,210 0,322 0,275" />
+            <polygon points="270,210 0,196 0,148" />
+            <polygon points="270,210 0,88 0,42" />
+          </g>
+        </svg>
+        <div class="dokun-vignette"></div>
+        <div class="dokun-text-layer">
+          <div id="dokun-sfx-text" class="dokun-sfx-text">ドクン...！！</div>
+          <div id="dokun-sub-text" class="dokun-sub-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fx-blackout">
+      <div class="blackout-line"></div>
+    </div>
+    <div id="fx-flash"></div>
+    <div id="toast-msg"
+      class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[600] px-4 py-2 rounded-full bg-[#0F141D] border-2 border-[#FFE033] text-[#FFE033] text-xs font-black whitespace-nowrap hidden pointer-events-none shadow-lg">
+    </div>
+  </div>
+
+  <script src="js/data.js?v=70"></script>
+  <script src="js/fx.js?v=70"></script>
+  <script src="js/game.js?v=70"></script>
+</body>
+
+</html>
