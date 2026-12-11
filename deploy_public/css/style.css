@@ -1591,6 +1591,8 @@ button, input, select, textarea {
 }
 #overlay-age-banner.active {
   opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
 }
 .age-banner-strip {
   width: 100%;
@@ -1650,4 +1652,137 @@ button, input, select, textarea {
   0% { transform: scale(2.5); opacity: 0; }
   65% { transform: scale(0.94); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
+}
+
+/* ==================== 戦況ストリップ（コンボリーチ・温存ボーナス） ==================== */
+.tactical-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+}
+.tactical-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  min-width: 0;
+}
+.tactical-pill.reach {
+  flex: 1;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #334155;
+  color: #CBD5E1;
+}
+.tactical-pill.reach.has-reach {
+  background: rgba(66, 46, 8, 0.9);
+  border-color: #F5C400;
+  color: #FEF08A;
+}
+.tactical-pill.reach.has-bad-warn {
+  background: rgba(69, 10, 10, 0.92);
+  border-color: #EF4444;
+  color: #FECACA;
+}
+.tactical-pill.reach.has-combo {
+  background: rgba(14, 42, 71, 0.92);
+  border-color: #38BDF8;
+  color: #BAE6FD;
+}
+.tactical-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #64748B;
+  flex-shrink: 0;
+}
+.tactical-pill.has-reach .tactical-dot {
+  background: #FFE033;
+  box-shadow: 0 0 6px #FFE033;
+}
+.tactical-pill.has-bad-warn .tactical-dot {
+  background: #FF2E43;
+  box-shadow: 0 0 6px #FF2E43;
+}
+.tactical-pill.has-combo .tactical-dot {
+  background: #38BDF8;
+  box-shadow: 0 0 6px #38BDF8;
+}
+.tactical-pill.leap {
+  flex-shrink: 0;
+  background: rgba(20, 46, 36, 0.9);
+  border: 1px solid #10B981;
+  color: #6EE7B7;
+  white-space: nowrap;
+}
+.tactical-pill.leap.spent {
+  background: rgba(30, 41, 59, 0.7);
+  border-color: #475569;
+  color: #94A3B8;
+}
+
+/* 限界突破 PUSH連打ゲージ */
+.kajo-push-wrap {
+  background: rgba(24, 10, 14, 0.92);
+  border: 2px solid #FFE033;
+  border-radius: 12px;
+  padding: 8px 10px;
+  box-shadow: 0 0 18px rgba(255, 224, 51, 0.35);
+}
+.kajo-push-meter {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #0B0F16;
+  border: 1.5px solid #475569;
+  overflow: hidden;
+}
+.kajo-push-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F59E0B 0%, #FFE033 55%, #FF2E43 100%);
+  box-shadow: 0 0 12px rgba(255, 224, 51, 0.85);
+  transition: width 0.08s ease-out;
+}
+
+/* リザルト画面：24階への次の一手（攻略メモ） */
+.result-advice-box {
+  background: linear-gradient(180deg, rgba(16, 26, 44, 0.95) 0%, rgba(10, 15, 26, 0.98) 100%);
+  border: 2px solid #38BDF8;
+  border-left: 4px solid #FFE033;
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.result-advice-box.win-mode {
+  border-color: #FFE033;
+  background: linear-gradient(180deg, rgba(46, 33, 8, 0.94) 0%, rgba(15, 19, 28, 0.98) 100%);
+}
+.result-advice-box.bad-mode {
+  border-color: #EF4444;
+  border-left-color: #FF2E43;
+}
+
+/* 分岐選択カードの相性バッジ */
+.choice-synergy-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 900;
+  background: rgba(16, 42, 67, 0.95);
+  border: 1px solid #38BDF8;
+  color: #BAE6FD;
+}
+.choice-synergy-tag.hot {
+  background: rgba(66, 46, 8, 0.95);
+  border-color: #FFE033;
+  color: #FFE033;
 }

@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&display=swap"
     rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/style.css?v=70" />
+  <link rel="stylesheet" href="css/style.css?v=73" />
 </head>
 
 <body>
@@ -161,16 +161,26 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
               <polygon points="6 4 20 12 6 20 6 4" />
             </svg>
-            <span>0歳から人生をやり直す</span>
+            <span id="btn-start-game-lbl">0歳から人生をやり直す</span>
           </button>
         </div>
-        <div class="flex items-center justify-center gap-1.5 text-[11px] font-bold text-slate-300 outline-sm">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          </svg>
-          <span>サウンド演出あり（右上の音ボタンで切替可能）</span>
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-300 outline-sm">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <span>サウンド演出あり</span>
+          </div>
+          <button id="btn-title-story" type="button" class="steel-btn text-[#7DD3FC]">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
+            <span>物語を見る</span>
+          </button>
         </div>
       </div>
     </section>
@@ -294,8 +304,8 @@
               <div class="font-num text-[10px] font-bold text-[#FFE033] leading-none mt-0.5">(残2)</div>
             </div>
             <div class="min-w-0">
-              <div class="font-impact text-xs text-[#7DD3FC]">ゲーム中で全2回まで発動可能！</div>
-              <div class="text-[10px] font-bold text-slate-200 leading-snug">悪い結果が出ても全2回まで直前のターンへ時を巻き戻せる！</div>
+              <div class="font-impact text-xs text-[#7DD3FC]">全2回！温存すると35歳でボーナス！</div>
+              <div class="text-[10px] font-bold text-slate-200 leading-snug">やり直すか、温存して霞城セントラル＋3階を狙うか駆け引き！</div>
             </div>
           </div>
         </div>
@@ -370,6 +380,13 @@
           </div>
         </div>
         <div id="life-track" class="life-track"></div>
+        <div id="tactical-strip" class="tactical-strip">
+          <span id="combo-reach-pill" class="tactical-pill reach">
+            <span class="tactical-dot"></span>
+            <span id="combo-reach-txt" class="truncate">コンボ狙い: 18種の役あり</span>
+          </span>
+          <span id="leap-bonus-pill" class="tactical-pill leap">温存 +3F</span>
+        </div>
       </div>
     </div>
 
@@ -501,12 +518,28 @@
               class="bg-[#0D1119]/90 border border-[#3E4756] rounded-xl p-3.5 text-xs font-bold text-slate-100 leading-relaxed text-left">
             </div>
             <div id="event-deltas" class="flex flex-wrap justify-center gap-1.5"></div>
-            <button id="btn-event-next" type="button" class="btn-gold-action">
-              <span>タップして次へ</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="6 4 20 12 6 20 6 4" />
-              </svg>
-            </button>
+            <div class="flex items-stretch gap-2 pt-0.5">
+              <div class="w-[38%] retry-housing">
+                <button id="btn-event-leap" type="button" disabled class="btn-retry-steel">
+                  <div class="flex items-center gap-1">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="1 4 1 10 7 10" />
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                    </svg>
+                    <span class="text-[10px] font-black text-white leading-none whitespace-nowrap">タイムリープ</span>
+                  </div>
+                  <span id="event-leap-count"
+                    class="font-num text-xs font-bold text-[#FFE033] leading-none mt-1 whitespace-nowrap">(残2)</span>
+                </button>
+              </div>
+              <button id="btn-event-next" type="button" class="btn-gold-action flex-1">
+                <span>次へ進む</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -624,6 +657,23 @@
             1階から最上階24階へ駆け上がれ！！
           </div>
 
+          <!-- 限界突破専用：プレイヤー参加型 PUSH連打ゾーン -->
+          <div id="kajo-push-wrap" class="kajo-push-wrap hidden space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] font-black px-1">
+              <span class="text-[#FFE033] tracking-wider">限界突破ゲージ</span>
+              <span id="kajo-push-sub" class="font-num text-[#7DD3FC]">連打で押し込め！！</span>
+            </div>
+            <div class="kajo-push-meter">
+              <div id="kajo-push-bar" class="kajo-push-bar" style="width: 12%;"></div>
+            </div>
+            <div class="push-housing boom-housing">
+              <button id="btn-kajo-push" type="button"
+                class="btn-push-3d flex items-center justify-center gap-2 font-impact text-[clamp(17px,5.2vw,21px)] text-white outline-lg whitespace-nowrap py-3">
+                <span>PUSH連打で押し込め！！</span>
+              </button>
+            </div>
+          </div>
+
           <!-- 24階到達時専用：特大「爆破ボタン」 -->
           <div id="kajo-boom-wrap" class="push-housing boom-housing hidden">
             <button id="btn-kajo-boom" type="button"
@@ -704,6 +754,20 @@
             </div>
           </div>
         </div>
+        <!-- 次への一手（24階攻略メモ） -->
+        <div id="result-advice-box" class="result-advice-box">
+          <div class="flex items-center gap-1.5 mb-1">
+            <svg class="text-[#FFE033] shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span id="result-advice-title" class="font-impact text-xs text-[#FFE033] tracking-wider">24階への次の一手</span>
+          </div>
+          <p id="result-advice-body" class="text-[11px] font-bold text-slate-100 leading-relaxed"></p>
+        </div>
+
         <div class="space-y-2 pb-1">
           <div class="grid grid-cols-2 gap-2">
             <button id="btn-export-png" type="button"
@@ -764,7 +828,7 @@
     </div>
 
     <!-- ==================== PNG / 図鑑 / 素材モーダル ==================== -->
-    <div id="modal-png" class="overlay-modal" style="z-index: 350;">
+    <div id="modal-png" class="overlay-modal" style="z-index: 580;">
       <div class="modal-scroll-box modal-anim">
         <div class="cabinet-modal-panel border-2 border-[#FFE033] p-3.5 space-y-3 text-center">
           <div class="text-xs font-black text-[#FFE033]">画像を長押しして保存できます</div>
@@ -777,7 +841,7 @@
     </div>
 
     <!-- ==================== 週間ハイスコア＆4エリア対抗戦モーダル ==================== -->
-    <div id="modal-ranking" class="overlay-modal" style="z-index: 325;">
+    <div id="modal-ranking" class="overlay-modal" style="z-index: 560;">
       <div class="modal-scroll-box modal-anim">
         <div class="cabinet-modal-panel border-2 border-[#38BDF8] p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-2">
@@ -834,7 +898,7 @@
       </div>
     </div>
 
-    <div id="modal-zukan" class="overlay-modal" style="z-index: 320;">
+    <div id="modal-zukan" class="overlay-modal" style="z-index: 550;">
       <div class="modal-scroll-box modal-anim">
         <div class="cabinet-modal-panel border-2 border-[#FFE033] p-4 space-y-3">
           <div class="flex items-center justify-between border-b border-white/15 pb-2">
@@ -855,7 +919,7 @@
       </div>
     </div>
 
-    <div id="modal-assets" class="overlay-modal" style="z-index: 330;">
+    <div id="modal-assets" class="overlay-modal" style="z-index: 570;">
       <div class="modal-scroll-box modal-anim">
         <div class="cabinet-modal-panel border-2 border-[#38BDF8] p-4 space-y-3">
           <div class="flex items-center justify-between border-b border-white/15 pb-2">
@@ -985,9 +1049,9 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=70"></script>
-  <script src="js/fx.js?v=70"></script>
-  <script src="js/game.js?v=70"></script>
+  <script src="js/data.js?v=73"></script>
+  <script src="js/fx.js?v=73"></script>
+  <script src="js/game.js?v=73"></script>
 </body>
 
 </html>

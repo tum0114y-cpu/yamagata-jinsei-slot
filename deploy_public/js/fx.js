@@ -204,7 +204,6 @@ window.GAME_FX = (() => {
     let bgmStep = 0;
     let bgmNextTime = 0;
     let bgmRunning = false;
-    let hatBuf = null;
 
     function ensureBgmBus(c) {
       if (!bgmComp) {
@@ -221,15 +220,6 @@ window.GAME_FX = (() => {
         bgmGain.gain.setValueAtTime(0.45, c.currentTime);
         bgmGain.connect(bgmComp);
       }
-      if (!hatBuf) {
-        const len = Math.max(1, Math.floor(c.sampleRate * 0.032));
-        hatBuf = c.createBuffer(1, len, c.sampleRate);
-        const ch = hatBuf.getChannelData(0);
-        for (let i = 0; i < len; i++) {
-          const env = Math.sin(Math.min(1, i / 40) * Math.PI * 0.5) * Math.pow(1 - i / len, 2.2);
-          ch[i] = (Math.random() * 2 - 1) * env;
-        }
-      }
       return bgmGain;
     }
 
@@ -241,19 +231,12 @@ window.GAME_FX = (() => {
       C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, Gs5: 830.61, A5: 880.00
     };
 
-    // 脈打つ16ビート・緊張ベースライン (Am -> F -> Dm -> E7)
+    // 重厚な持続ベースライン (Am -> F -> Dm -> E7 / 細かい刻みを廃し滑らかに)
     const BASS_SEQ = [
-      'A2', 'A2', null, 'A2', 'E2', null, 'A2', null,
-      'F2', 'F2', null, 'F2', 'C3', null, 'F2', null,
-      'D3', 'D3', null, 'D3', 'A2', null, 'D3', null,
-      'E2', 'E2', null, 'E2', 'Gs2', null, 'B2', null
-    ];
-    // スリリングなサスペンス・アルペジオ
-    const ARP_SEQ = [
-      'A3', 'E4', 'A4', 'C5', 'B4', 'A4', 'E4', 'C4',
-      'F3', 'C4', 'F4', 'A4', 'G4', 'F4', 'C4', 'A3',
-      'D3', 'A3', 'D4', 'F4', 'E4', 'D4', 'A3', 'F3',
-      'E3', 'B3', 'E4', 'Gs4', 'B4', 'Gs4', 'E4', 'B3'
+      'A2', null, null, null, 'E2', null, null, null,
+      'F2', null, null, null, 'C3', null, null, null,
+      'D3', null, null, null, 'A2', null, null, null,
+      'E2', null, null, null, 'B2', null, null, null
     ];
     // 通常：張り詰めた逆襲テーマ
     const MELODY_NORMAL = [
@@ -277,7 +260,7 @@ window.GAME_FX = (() => {
     ];
 
     // クリック音ゼロの滑らかエンベロープ付き発音
-    function bgmNoteAt(c, bus, t, freq, dur, type, vol, cutoff = 1600) {
+    function bgmNoteAt(c, bus, t, freq, dur, type, vol, cutoff = 1500, attack = 0.026) {
       try {
         const osc = c.createOscillator();
         const flt = c.createBiquadFilter();
@@ -287,38 +270,27 @@ window.GAME_FX = (() => {
         flt.type = 'lowpass';
         flt.frequency.setValueAtTime(cutoff, t);
         g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(vol, t + 0.018);
-        g.gain.setTargetAtTime(0.0001, t + Math.max(0.02, dur * 0.45), Math.max(0.02, dur * 0.25));
+        g.gain.linearRampToValueAtTime(vol, t + attack);
+        g.gain.setTargetAtTime(0.0001, t + Math.max(attack + 0.01, dur * 0.5), Math.max(0.03, dur * 0.28));
         g.gain.linearRampToValueAtTime(0, t + dur);
         osc.connect(flt); flt.connect(g); g.connect(bus);
         osc.start(t);
-        osc.stop(t + dur + 0.015);
+        osc.stop(t + dur + 0.02);
       } catch (_) {}
     }
 
-    function bgmKickAt(c, bus, t, vol = 0.16) {
+    function bgmKickAt(c, bus, t, vol = 0.12) {
       try {
         const osc = c.createOscillator();
         const g = c.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(118, t);
-        osc.frequency.exponentialRampToValueAtTime(38, t + 0.11);
+        osc.frequency.setValueAtTime(102, t);
+        osc.frequency.exponentialRampToValueAtTime(36, t + 0.12);
         g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(vol, t + 0.006);
-        g.gain.linearRampToValueAtTime(0, t + 0.13);
+        g.gain.linearRampToValueAtTime(vol, t + 0.008);
+        g.gain.linearRampToValueAtTime(0, t + 0.14);
         osc.connect(g); g.connect(bus);
-        osc.start(t); osc.stop(t + 0.14);
-      } catch (_) {}
-    }
-
-    function bgmHatAt(c, bus, t, vol = 0.03) {
-      try {
-        if (!hatBuf) return;
-        const src = c.createBufferSource(); src.buffer = hatBuf;
-        const flt = c.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.setValueAtTime(6200, t);
-        const g = c.createGain(); g.gain.setValueAtTime(vol, t);
-        src.connect(flt); flt.connect(g); g.connect(bus);
-        src.start(t);
+        osc.start(t); osc.stop(t + 0.15);
       } catch (_) {}
     }
 
@@ -326,35 +298,30 @@ window.GAME_FX = (() => {
       const s = stepIdx % 32;
       const isClimax = bgmMode === 'climax';
 
-      // 脈打つ緊張ベース
+      // 重厚な持続ベース（タッタッとした細かい刻みなし）
       const bNote = BASS_SEQ[s];
       if (bNote && NOTE[bNote]) {
-        bgmNoteAt(c, bus, t, NOTE[bNote], 0.19, 'sawtooth', isClimax ? 0.08 : 0.062, isClimax ? 680 : 520);
+        bgmNoteAt(c, bus, t, NOTE[bNote], 0.52, 'sawtooth', isClimax ? 0.072 : 0.058, isClimax ? 460 : 360, 0.03);
       }
 
-      // ダーク・ストリングスパッド（小節頭）
+      // ダーク・ストリングスパッド（小節頭でゆったり響かせる）
       if (s % 8 === 0) {
         const chord = CHORDS[Math.floor(s / 8) % 4];
         chord.forEach((n) => {
-          if (NOTE[n]) bgmNoteAt(c, bus, t, NOTE[n], 0.92, 'triangle', isClimax ? 0.032 : 0.024, 980);
+          if (NOTE[n]) bgmNoteAt(c, bus, t, NOTE[n], 1.05, 'triangle', isClimax ? 0.034 : 0.028, 920, 0.045);
         });
-      }
-
-      // スリリング16ビート・アルペジオ
-      const arp = ARP_SEQ[s];
-      if (arp && NOTE[arp] && (isClimax || s % 2 === 0)) {
-        bgmNoteAt(c, bus, t, NOTE[arp], 0.13, 'triangle', isClimax ? 0.042 : 0.03, isClimax ? 2100 : 1500);
       }
 
       // 緊迫リードメロディ
       const mel = (isClimax ? MELODY_CLIMAX : MELODY_NORMAL)[s];
       if (mel && NOTE[mel]) {
-        bgmNoteAt(c, bus, t, NOTE[mel], 0.24, isClimax ? 'sawtooth' : 'triangle', isClimax ? 0.044 : 0.048, isClimax ? 2200 : 1650);
+        bgmNoteAt(c, bus, t, NOTE[mel], 0.30, isClimax ? 'sawtooth' : 'triangle', isClimax ? 0.042 : 0.048, isClimax ? 1750 : 1450, 0.024);
       }
 
-      // タイトな緊迫リズム（心臓の鼓動のような変則キック＋チキチキハット）
-      if (s % 4 === 0 || (isClimax && s % 8 === 6)) bgmKickAt(c, bus, t, isClimax ? 0.17 : 0.13);
-      if (s % 2 === 1) bgmHatAt(c, bus, t, isClimax ? 0.034 : 0.022);
+      // 控えめな重低音キック（小節頭・決戦時は4拍ごと / 耳障りなハットは撤去）
+      if (isClimax ? (s % 4 === 0) : (s % 8 === 0)) {
+        bgmKickAt(c, bus, t, isClimax ? 0.13 : 0.10);
+      }
     }
 
     // 先読みスケジューラー（音声クロック基準でジッター＆プツプツを根絶）
