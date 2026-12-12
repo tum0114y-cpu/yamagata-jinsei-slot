@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@500;700;900&display=swap"
     rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/style.css?v=73" />
+  <link rel="stylesheet" href="css/style.css?v=75" />
 </head>
 
 <body>
@@ -305,7 +305,7 @@
             </div>
             <div class="min-w-0">
               <div class="font-impact text-xs text-[#7DD3FC]">全2回！温存すると35歳でボーナス！</div>
-              <div class="text-[10px] font-bold text-slate-200 leading-snug">やり直すか、温存して霞城セントラル＋3階を狙うか駆け引き！</div>
+              <div class="text-[10px] font-bold text-slate-200 leading-snug">やり直すか、温存して霞城セントラル＋2階を狙うか駆け引き！</div>
             </div>
           </div>
         </div>
@@ -381,11 +381,15 @@
         </div>
         <div id="life-track" class="life-track"></div>
         <div id="tactical-strip" class="tactical-strip">
-          <span id="combo-reach-pill" class="tactical-pill reach">
+          <button id="combo-reach-pill" type="button" class="tactical-pill reach cursor-pointer text-left" title="タップで成立・リーチ中のコンボ一覧を見る">
             <span class="tactical-dot"></span>
-            <span id="combo-reach-txt" class="truncate">コンボ狙い: 18種の役あり</span>
-          </span>
-          <span id="leap-bonus-pill" class="tactical-pill leap">温存 +3F</span>
+            <span id="combo-reach-txt" class="truncate flex-1">コンボ狙い: 18種の役あり</span>
+            <svg class="shrink-0 opacity-80" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+          <span id="revenge-pill" class="tactical-pill revenge hidden">逆襲魂</span>
+          <span id="leap-bonus-pill" class="tactical-pill leap">温存 +2F</span>
         </div>
       </div>
     </div>
@@ -401,24 +405,31 @@
         <span id="next-preview"
           class="text-[11px] font-bold text-[#7DD3FC] whitespace-nowrap overflow-hidden text-ellipsis text-right flex-1">次:誕生</span>
       </div>
-      <div class="flex items-stretch gap-2.5">
-        <div class="w-[33%] retry-housing">
+      <div class="flex items-stretch gap-2">
+        <div class="w-[29%] retry-housing">
           <button id="btn-retry" type="button" disabled class="btn-retry-steel">
-            <div class="flex items-center gap-1">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+            <div class="flex items-center gap-0.5">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
                 stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="1 4 1 10 7 10" />
                 <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
               </svg>
-              <span class="text-[10px] font-black text-white leading-none whitespace-nowrap">タイムリープ</span>
+              <span class="text-[9.5px] font-black text-white leading-none whitespace-nowrap">リープ</span>
             </div>
             <span id="retry-count"
-              class="font-num text-xs font-bold text-[#FFE033] leading-none mt-1 whitespace-nowrap">(残2)</span>
+              class="font-num text-[11px] font-bold text-[#FFE033] leading-none mt-1 whitespace-nowrap">(残2)</span>
+          </button>
+        </div>
+        <div class="w-[24%] kiai-housing">
+          <button id="btn-kiai" type="button" class="btn-kiai-steel" title="1回限りのハイリスク勝負！UR/SSR率大幅UP＆BAD率もUP">
+            <span id="kiai-label" class="text-[9.5px] font-black text-[#FFE033] leading-none whitespace-nowrap">気合</span>
+            <span id="kiai-count"
+              class="font-num text-[11px] font-bold text-white leading-none mt-1 whitespace-nowrap">(残1)</span>
           </button>
         </div>
         <div class="flex-1 push-housing">
           <button id="btn-push" type="button"
-            class="btn-push-3d flex items-center justify-center gap-2 font-impact text-[clamp(18px,5.2vw,23px)] text-white outline-lg whitespace-nowrap">
+            class="btn-push-3d flex items-center justify-center gap-1.5 font-impact text-[clamp(16px,4.8vw,21px)] text-white outline-lg whitespace-nowrap">
             <span id="btn-push-label">回す！(PUSH)</span>
           </button>
         </div>
@@ -898,6 +909,30 @@
       </div>
     </div>
 
+    <!-- ==================== プレイ中コンボ・リーチ一覧モーダル ==================== -->
+    <div id="modal-combo-guide" class="overlay-modal" style="z-index: 555;">
+      <div class="modal-scroll-box modal-anim">
+        <div class="cabinet-modal-panel border-2 border-[#F5C400] p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <svg class="text-[#FFE033] shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <h2 class="font-impact text-sm text-[#FFE033] whitespace-nowrap">コンボ攻略・リーチ一覧</h2>
+            </div>
+            <span id="combo-guide-summary" class="font-num text-[11px] font-bold text-[#7DD3FC] whitespace-nowrap">成立 0 / 18</span>
+          </div>
+          <p class="text-[10px] font-bold text-slate-300 leading-snug">
+            成立した良コンボは35歳・霞城セントラルで到達階と戦闘力を大幅ブースト！BADコンボは回避しよう。
+          </p>
+          <div id="combo-guide-list" class="space-y-2 max-h-[56dvh] overflow-y-auto pr-1"></div>
+          <button id="btn-combo-guide-close" type="button"
+            class="w-full py-2.5 rounded-xl bg-[#3A4250] border-2 border-[#808DA3] text-white font-impact text-sm">閉じる</button>
+        </div>
+      </div>
+    </div>
+
     <div id="modal-zukan" class="overlay-modal" style="z-index: 550;">
       <div class="modal-scroll-box modal-anim">
         <div class="cabinet-modal-panel border-2 border-[#FFE033] p-4 space-y-3">
@@ -1049,9 +1084,9 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=73"></script>
-  <script src="js/fx.js?v=73"></script>
-  <script src="js/game.js?v=73"></script>
+  <script src="js/data.js?v=75"></script>
+  <script src="js/fx.js?v=75"></script>
+  <script src="js/game.js?v=75"></script>
 </body>
 
 </html>

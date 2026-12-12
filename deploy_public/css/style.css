@@ -1725,6 +1725,93 @@ button, input, select, textarea {
   border-color: #475569;
   color: #94A3B8;
 }
+.tactical-pill.revenge {
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #7F1D1D 0%, #DC2626 55%, #B45309 100%);
+  border: 1px solid #FFE033;
+  color: #FFE033;
+  white-space: nowrap;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
+  animation: revengePulse 0.9s ease-in-out infinite;
+}
+@keyframes revengePulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.05); filter: brightness(1.25); }
+}
+
+/* 1回限りの「気合の一撃」ハイリスク勝負ボタン */
+.kiai-housing {
+  background: #080B12;
+  border-radius: 13px;
+  padding: 4px;
+  border: 1.5px solid #593A10;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.btn-kiai-steel {
+  width: 100%;
+  height: 100%;
+  min-height: 46px;
+  border-radius: 9px;
+  border: 1.5px solid #B45309;
+  background: linear-gradient(180deg, #451A03 0%, #240D02 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #090C11, inset 0 1px 0 rgba(255, 224, 51, 0.28);
+  transition: transform 0.08s ease, box-shadow 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.btn-kiai-steel:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #090C11;
+}
+.btn-kiai-steel.kiai-armed {
+  border-color: #FFE033;
+  background: linear-gradient(180deg, #DC2626 0%, #B45309 55%, #7F1D1D 100%);
+  box-shadow: 0 3px 0 #090C11, 0 0 16px rgba(255, 160, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  animation: kiaiGlow 0.75s ease-in-out infinite;
+}
+@keyframes kiaiGlow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.22); }
+}
+.btn-kiai-steel:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+  animation: none;
+  box-shadow: none;
+}
+
+/* コンボ攻略シート内カード */
+.combo-guide-sec {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+.combo-guide-card {
+  border-radius: 10px;
+  padding: 8px 10px;
+  border: 1.5px solid #334155;
+  background: #0E131D;
+}
+.combo-guide-card.is-hit {
+  border-color: #38BDF8;
+  background: linear-gradient(90deg, rgba(14, 42, 71, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+}
+.combo-guide-card.is-reach {
+  border-color: #F5C400;
+  background: linear-gradient(90deg, rgba(66, 46, 8, 0.9) 0%, rgba(17, 22, 33, 0.96) 100%);
+}
+.combo-guide-card.is-bad {
+  border-color: #E60012;
+  background: linear-gradient(90deg, rgba(69, 10, 10, 0.92) 0%, rgba(20, 12, 16, 0.96) 100%);
+}
 
 /* 限界突破 PUSH連打ゲージ */
 .kajo-push-wrap {

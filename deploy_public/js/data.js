@@ -217,7 +217,9 @@ window.GAME_DATA = (() => {
     }
 
     const totalBoost = bonus + (state.orbBoost ? 0.32 : 0);
-    if (Math.abs(totalBoost) < 0.01) return pickWeighted(pool);
+    const hasKiai = !!state.kiaiActive;
+    const hasRevenge = !!state.revengeActive;
+    if (Math.abs(totalBoost) < 0.01 && !hasKiai && !hasRevenge) return pickWeighted(pool);
 
     const adjusted = pool.map((it) => {
       let mult = 1;
@@ -225,7 +227,25 @@ window.GAME_DATA = (() => {
       else if (it.rar === 'SSR') mult = 1 + totalBoost * 0.65;
       else if (it.rar === 'BAD') mult = 1 - totalBoost * 0.55;
       else if (it.rar === 'N') mult = 1 - totalBoost * 0.25;
-      return { ...it, w: Math.max(1, (it.w || 1) * Math.max(0.35, mult)) };
+
+      // 逆襲の山形魂（ピンチからの反発：UR/SSR大幅UP・BAD/N大幅DOWN）
+      if (hasRevenge) {
+        if (it.rar === 'UR') mult *= 1.65;
+        else if (it.rar === 'SSR') mult *= 1.5;
+        else if (it.rar === 'BAD') mult *= 0.4;
+        else if (it.rar === 'N') mult *= 0.5;
+      }
+
+      // 1回限りの「気合の一撃」（ハイリスク・ハイリターン：UR/SSR激増、BAD/Nも増加、R減少）
+      if (hasKiai) {
+        if (it.rar === 'UR') mult *= 2.35;
+        else if (it.rar === 'SSR') mult *= 1.75;
+        else if (it.rar === 'BAD') mult *= 2.15;
+        else if (it.rar === 'N') mult *= 1.35;
+        else if (it.rar === 'R') mult *= 0.55;
+      }
+
+      return { ...it, w: Math.max(0.4, (it.w || 1) * Math.max(0.25, mult)) };
     });
     return pickWeighted(adjusted);
   }

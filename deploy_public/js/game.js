@@ -73,6 +73,8 @@
       reachedFloor: 1, baseFloor: 1, pushBonus: 0, finalCombatPower: 0, scoreSubmitted: false,
       pendingChoice: null,
       orbOverride: null, orbBoost: false,
+      kiaiLeft: 1, kiaiArmed: false, kiaiActive: false,
+      slumpCount: 0, revengeActive: false,
       lastOutcomeTitle: '', justRetried: false
     };
   }
@@ -99,6 +101,9 @@
     delete snap.fastMode;
     delete snap.orbOverride;
     delete snap.orbBoost;
+    delete snap.kiaiLeft;
+    delete snap.kiaiArmed;
+    delete snap.kiaiActive;
     delete snap.lastOutcomeTitle;
     delete snap.justRetried;
     STATE.snapshot = JSON.stringify(snap);
@@ -108,12 +113,16 @@
     if (!STATE.snapshot) return;
     const prevTitle = STATE.lastOutcomeTitle;
     const keepRetries = STATE.retries;
+    const keepKiaiLeft = STATE.kiaiLeft;
     const keepFast = STATE.fastMode;
     const s = JSON.parse(STATE.snapshot);
     Object.assign(STATE, s);
     STATE.area = AREAS[s.areaId] || AREAS.murayama;
-    // 残りタイムリープ回数・倍速設定は巻き戻さず現在値を維持する
+    // 残りタイムリープ回数・気合残数・倍速設定は巻き戻さず現在値を維持する
     STATE.retries = keepRetries;
+    STATE.kiaiLeft = keepKiaiLeft;
+    STATE.kiaiArmed = false;
+    STATE.kiaiActive = false;
     STATE.fastMode = keepFast;
     // タイムリープ発動後は同じターンへの連続空打ちを防止し、直前結果除外を有効化
     STATE.snapshot = null;
@@ -301,10 +310,10 @@
 
   let slotSkipRequested = false;
 
-  // タイムリープ温存ボーナス（残1回ごとに 到達階+1.5F相当 / 戦闘力+3500 / 二次会勝率+6%）
-  function getLeapBonusScore() { return Math.max(0, STATE.retries) * 10; }
-  function getLeapBonusPower() { return Math.max(0, STATE.retries) * 3500; }
-  function getLeapBonusNijikai() { return Math.max(0, STATE.retries) * 0.06; }
+  // タイムリープ温存ボーナス（残1回ごとに 到達階+1F相当 / 戦闘力+2500 / 二次会勝率+5%）
+  function getLeapBonusScore() { return Math.max(0, STATE.retries) * 6; }
+  function getLeapBonusPower() { return Math.max(0, STATE.retries) * 2500; }
+  function getLeapBonusNijikai() { return Math.max(0, STATE.retries) * 0.05; }
 
   // プレイ中のコンボ成立・リーチ・BAD警告を判定して最優先の1件を返す
   function getComboTacticalStatus() {
@@ -338,52 +347,52 @@
     // 良コンボの「あと1条件」リーチ一覧を抽出
     const reaches = [];
     if (!hitIds.has('c_snow') && isYmg && STATE.stepIdx >= 9 && (STATE.hasMeltHome || STATE.has4WD || STATE.stepIdx <= 12)) {
-      if (STATE.hasMeltHome && !STATE.has4WD) reaches.push({ name: '雪国最強装備', need: '4WD' });
-      else if (STATE.has4WD && !STATE.hasMeltHome) reaches.push({ name: '雪国最強装備', need: '融雪マイホーム' });
+      if (STATE.hasMeltHome && !STATE.has4WD) reaches.push({ id: 'c_snow', name: '雪国完全体', need: '4WD' });
+      else if (STATE.has4WD && !STATE.hasMeltHome) reaches.push({ id: 'c_snow', name: '雪国完全体', need: '融雪マイホーム' });
     }
     if (!hitIds.has('c_hs') && STATE.hsBonus && !STATE.scholarship && !STATE.hasHome) {
-      reaches.push({ name: '高卒ジャイアントキリング', need: 'マイホーム' });
+      reaches.push({ id: 'c_hs', name: '高卒ジャイアントキリング', need: 'マイホーム' });
     }
     if (!hitIds.has('c_elite') && isYmg && isStable && !STATE.married && STATE.stepIdx <= 10) {
-      reaches.push({ name: '地元安定エリート', need: '結婚' });
+      reaches.push({ id: 'c_elite', name: '地元安定エリート', need: '結婚' });
     }
     if (!hitIds.has('c_yamadai') && STATE.isYamadai && isYmg && STATE.study < 62) {
-      reaches.push({ name: '山大の星', need: `学力+${Math.ceil(62 - STATE.study)}` });
+      reaches.push({ id: 'c_yamadai', name: '地元最高峰・山大ブランド', need: `学力+${Math.ceil(62 - STATE.study)}` });
     }
     if (!hitIds.has('c_height_king')) {
       if (STATE.height >= 180 && STATE.comm >= 52 && STATE.comm < 70) {
-        reaches.push({ name: '高身長カリスマ', need: `コミュ+${Math.ceil(70 - STATE.comm)}` });
+        reaches.push({ id: 'c_height_king', name: '圧巻のハイスペック身長', need: `コミュ+${Math.ceil(70 - STATE.comm)}` });
       } else if (STATE.comm >= 70 && STATE.height >= 173 && STATE.height < 180 && STATE.stepIdx <= 4) {
-        reaches.push({ name: '高身長カリスマ', need: '身長180cm' });
+        reaches.push({ id: 'c_height_king', name: '圧巻のハイスペック身長', need: '身長180cm' });
       }
     }
     if (!hitIds.has('c_onsen_master')) {
       if (STATE.qol >= 75 && STATE.local >= 52 && STATE.local < 70) {
-        reaches.push({ name: '山形温泉マスター', need: `地元愛+${Math.ceil(70 - STATE.local)}` });
+        reaches.push({ id: 'c_onsen_master', name: '山形の湯けむり無双', need: `地元愛+${Math.ceil(70 - STATE.local)}` });
       } else if (STATE.local >= 70 && STATE.qol >= 58 && STATE.qol < 75) {
-        reaches.push({ name: '山形温泉マスター', need: `余裕+${Math.ceil(75 - STATE.qol)}` });
+        reaches.push({ id: 'c_onsen_master', name: '山形の湯けむり無双', need: `余裕+${Math.ceil(75 - STATE.qol)}` });
       }
     }
     if (!hitIds.has('c_sakuranbo') && STATE.area.id === 'murayama' && STATE.local >= 75 && STATE.income >= 380 && STATE.income < 520) {
-      reaches.push({ name: 'さくらんぼ王国プリンス', need: `年収+${Math.ceil(520 - STATE.income)}万` });
+      reaches.push({ id: 'c_sakuranbo', name: 'サクランボ御殿の覇者', need: `年収+${Math.ceil(520 - STATE.income)}万` });
     }
     if (!hitIds.has('c_king') && STATE.bachelorType === 'king') {
-      if (STATE.income < 480) reaches.push({ name: '独身貴族・山形最強', need: `年収+${Math.ceil(480 - STATE.income)}万` });
-      else if (STATE.qol < 65) reaches.push({ name: '独身貴族・山形最強', need: `余裕+${Math.ceil(65 - STATE.qol)}` });
+      if (STATE.income < 480) reaches.push({ id: 'c_king', name: '最強の独身貴族', need: `年収+${Math.ceil(480 - STATE.income)}万` });
+      else if (STATE.qol < 65) reaches.push({ id: 'c_king', name: '最強の独身貴族', need: `余裕+${Math.ceil(65 - STATE.qol)}` });
     }
     if (!hitIds.has('c_love_home') && STATE.married) {
-      if (!STATE.hasHome && STATE.qol >= 65 && STATE.stepIdx <= 12) reaches.push({ name: 'マイホーム家族円満', need: 'マイホーム' });
-      else if (STATE.hasHome && STATE.qol < 70) reaches.push({ name: 'マイホーム家族円満', need: `余裕+${Math.ceil(70 - STATE.qol)}` });
+      if (!STATE.hasHome && STATE.qol >= 65 && STATE.stepIdx <= 12) reaches.push({ id: 'c_love_home', name: '理想のマイホーム家庭', need: 'マイホーム' });
+      else if (STATE.hasHome && STATE.qol < 70) reaches.push({ id: 'c_love_home', name: '理想のマイホーム家庭', need: `余裕+${Math.ceil(70 - STATE.qol)}` });
     }
     if (!hitIds.has('c_tokyo_ace') && !isYmg && STATE.income >= 560) {
-      if (STATE.income < 700) reaches.push({ name: '都会の勝ち組エース', need: `年収+${Math.ceil(700 - STATE.income)}万` });
-      else if (STATE.qol < 55) reaches.push({ name: '都会の勝ち組エース', need: `余裕+${Math.ceil(55 - STATE.qol)}` });
+      if (STATE.income < 700) reaches.push({ id: 'c_tokyo_ace', name: '大都会エリート凱旋', need: `年収+${Math.ceil(700 - STATE.income)}万` });
+      else if (STATE.qol < 55) reaches.push({ id: 'c_tokyo_ace', name: '大都会エリート凱旋', need: `余裕+${Math.ceil(55 - STATE.qol)}` });
     }
     if (!hitIds.has('c_shonai') && STATE.area.id === 'shonai' && isYmg && !STATE.ramenRisk && STATE.stepIdx <= 12) {
-      reaches.push({ name: '庄内ラーメンの民', need: 'ラーメン巡り' });
+      reaches.push({ id: 'c_shonai', name: '庄内プライド', need: '麺活覚醒' });
     }
     if (!hitIds.has('c_perfect_body') && STATE.height >= 175 && STATE.qol >= 65 && STATE.stepIdx >= 10 && STATE.stepIdx <= 13) {
-      reaches.push({ name: '仕上がりすぎた35歳', need: '34歳UR準備' });
+      reaches.push({ id: 'c_perfect_body', name: '35歳・彫刻ボディ仕上げ', need: '34歳UR準備' });
     }
 
     if (reaches.length > 0) {
@@ -452,30 +461,49 @@
 
     const canPush = STATE.phase === 'IDLE';
     $('btn-push').disabled = !canPush;
-    $('btn-push-label').textContent = isDone ? '霞城セントラルへ！(PUSH)' : '回す！(PUSH)';
+    $('btn-push-label').textContent = isDone
+      ? '霞城セントラルへ！(PUSH)'
+      : STATE.kiaiArmed ? '気合で回す！(PUSH)' : '回す！(PUSH)';
     $('retry-count').textContent = `(残${STATE.retries})`;
     $('btn-retry').disabled = !(canPush && STATE.retries > 0 && STATE.snapshot && STATE.stepIdx > 0);
 
-    // コンボ・リーチ＆温存ボーナス帯を更新
+    // 1回限りの「気合の一撃」ボタン状態更新
+    const kiaiBtn = $('btn-kiai');
+    const kiaiLbl = $('kiai-label');
+    const kiaiCnt = $('kiai-count');
+    if (kiaiBtn && kiaiLbl && kiaiCnt) {
+      const canKiai = canPush && !isDone && STATE.kiaiLeft > 0;
+      kiaiBtn.disabled = !canKiai;
+      kiaiBtn.classList.toggle('kiai-armed', canKiai && STATE.kiaiArmed);
+      kiaiLbl.textContent = STATE.kiaiArmed ? '気合ON!' : '気合';
+      kiaiCnt.textContent = STATE.kiaiLeft > 0 ? `(残${STATE.kiaiLeft})` : '(済)';
+    }
+
+    // コンボ・リーチ＆逆襲の山形魂＆温存ボーナス帯を更新
     const reachPill = $('combo-reach-pill');
     const reachTxt = $('combo-reach-txt');
     if (reachPill && reachTxt) {
       const tac = getComboTacticalStatus();
       reachTxt.textContent = tac.text;
-      reachPill.className = 'tactical-pill reach' + (
+      reachPill.className = 'tactical-pill reach cursor-pointer text-left' + (
         tac.kind === 'bad' ? ' has-bad-warn'
         : tac.kind === 'reach' ? ' has-reach'
         : tac.kind === 'combo' ? ' has-combo' : ''
       );
     }
 
+    const revPill = $('revenge-pill');
+    if (revPill) {
+      revPill.classList.toggle('hidden', !STATE.revengeActive || isDone);
+    }
+
     const leapPill = $('leap-bonus-pill');
     if (leapPill) {
       if (STATE.retries >= 2) {
-        leapPill.textContent = '温存 +3F';
+        leapPill.textContent = '温存 +2F';
         leapPill.className = 'tactical-pill leap';
       } else if (STATE.retries === 1) {
-        leapPill.textContent = '温存 +1.5F';
+        leapPill.textContent = '温存 +1F';
         leapPill.className = 'tactical-pill leap';
       } else {
         leapPill.textContent = '温存なし';
@@ -770,7 +798,7 @@
     } else if (type === 'nijikai') {
       const winPct = Math.round(calcNijikaiWinProb() * 100);
       const remainTo24 = 24 - STATE.reachedFloor;
-      const leapNote = STATE.retries > 0 ? `（リープ温存+${STATE.retries * 6}%込）` : '';
+      const leapNote = STATE.retries > 0 ? `（リープ温存+${STATE.retries * 5}%込）` : '';
       badge = '最終延長戦・二次会リベンジ'; title = `${STATE.area.nijikai}の二次会へ突入するか？`;
       sub = `現在：霞城セントラル ${STATE.reachedFloor}階（24階まであと${remainTo24}階！） 現在の逆転率 約${winPct}%${leapNote}`;
       opts = [
@@ -812,10 +840,27 @@
 
   async function executeSpin(step) {
     const effStep = getEffectiveStep(step);
+    const usedKiai = STATE.kiaiArmed && STATE.kiaiLeft > 0;
+    const usedRevenge = STATE.revengeActive;
     STATE.phase = 'SPINNING';
     saveSnapshot();
+    if (usedKiai) {
+      STATE.kiaiLeft = Math.max(0, STATE.kiaiLeft - 1);
+      STATE.kiaiArmed = false;
+      STATE.kiaiActive = true;
+    }
     renderAll();
     AUDIO.leverOn();
+
+    if (usedKiai) {
+      FX.setSideLed('tension');
+      AUDIO.slamBeat(2, true);
+      shakeCabinet();
+      flashScreen();
+      vibrate(65);
+      showToast('気合の一撃 発動！！ハイリスク大勝負！！');
+      await Timer.sleep(STATE.fastMode ? 200 : 340);
+    }
 
     if (effStep.cutin) {
       await showCutin(effStep.label, effStep.cutinSub || '運命の転機到来！！', effStep.orb === 'rainbow' ? 'rainbow' : 'red', 'slam', 0);
@@ -833,8 +878,21 @@
     }
 
     let outcome = resolveStepOutcome(step.id, STATE, (id) => ZUKAN.unlock(id));
+    STATE.kiaiActive = false;
+    STATE.revengeActive = false;
     STATE.lastOutcomeTitle = outcome.title || '';
     STATE.justRetried = false;
+
+    // 逆襲の山形魂：不調(BAD=+2 / N=+1)の蓄積で次ターンに反発ゾーン発動
+    if (usedRevenge) STATE.slumpCount = 0;
+    if (outcome.rar === 'BAD') STATE.slumpCount += 2;
+    else if (outcome.rar === 'N') STATE.slumpCount += 1;
+    else STATE.slumpCount = 0;
+
+    if (STATE.slumpCount >= 2 && STATE.stepIdx + 1 < STEPS.length) {
+      STATE.revengeActive = true;
+      STATE.slumpCount = 0;
+    }
 
     let whiteoutTriggered = false;
     if (outcome.canWhiteout && Math.random() < 0.055) {
@@ -1503,7 +1561,7 @@
       if (hits.length === 0) comboList.innerHTML = '';
       const leapPill = document.createElement('span');
       leapPill.className = 'scouter-combo-pill';
-      leapPill.textContent = `リープ温存 x${STATE.retries} (+${STATE.retries * 1.5}F / 二次会+${STATE.retries * 6}%)`;
+      leapPill.textContent = `リープ温存 x${STATE.retries} (+${STATE.retries}F / 二次会+${STATE.retries * 5}%)`;
       comboList.appendChild(leapPill);
     }
 
@@ -1614,8 +1672,8 @@
     });
     STATE.combosHit = hits;
 
-    // リアル人口分布ベルカーブ（10-17Fがボリュームゾーン、高ステータス＋コンボならストレート24F直行！）
-    const rawFloor = Math.round(13.2 + score * 0.145 + (Math.random() * 4.4 - 2.2));
+    // リアル人口分布ベルカーブ（素回し10-17Fが約半数、リープ・気合・逆襲魂・コンボを活かせば24F直行！）
+    const rawFloor = Math.round(10.8 + score * 0.145 + (Math.random() * 4.4 - 2.2));
     let finalFloor = clamp(rawFloor, 1, 24);
     let baseFloor = finalFloor;
     let pushBonus = 0;
@@ -1937,7 +1995,7 @@
     showFinalResult();
   }
 
-  // 二次会大逆転の成功率（パラメータ＋リープ温存ボーナス連動 18%-72% レンジ）
+  // 二次会大逆転の成功率（パラメータ＋リープ温存ボーナス連動 18%-70% レンジ）
   function calcNijikaiWinProb() {
     const c = ((STATE.comm - 58) / 30) * 0.14;
     const q = ((STATE.qol - 56) / 30) * 0.08;
@@ -1945,7 +2003,7 @@
     const h = ((STATE.height - 172) / 18) * 0.03;
     const s = ((STATE.study - 53) / 18) * 0.03;
     const l = ((STATE.local - 58) / 30) * 0.03;
-    return clamp(0.36 + c + q + i + h + s + l + getLeapBonusNijikai(), 0.18, 0.72);
+    return clamp(0.36 + c + q + i + h + s + l + getLeapBonusNijikai(), 0.18, 0.70);
   }
 
   async function resolveNijikai(go) {
@@ -2222,7 +2280,7 @@
     if (STATE.prepBad) tips.push('34歳・同窓会準備の失敗をタイムリープでやり直せば+2階近く改善！');
     if (STATE.qol < 62) tips.push(`「心の余裕」(${Math.round(STATE.qol)})は到達階への影響が最大！あと+${Math.ceil(68 - STATE.qol)}伸ばそう。`);
     if (STATE.income < 520) tips.push(`推定年収(${Math.round(STATE.income)}万)を550万以上に伸ばすと24階圏内が見えてくる！`);
-    if (STATE.retries === 0) tips.push('タイムリープを1回でも温存して35歳へ持ち込めば+1.5階ボーナスが乗る！');
+    if (STATE.retries === 0) tips.push('タイムリープを1回でも温存して35歳へ持ち込めば+1階ボーナスが乗る！');
     if (goodCombos.length === 0) tips.push('画面上の「コンボリーチ」を頼りに役を1つ成立させると一気に伸びる！');
 
     const head = remain <= 3 ? `24階まであとわずか${remain}階！！ ` : `24階まであと${remain}階！ `;
@@ -2732,6 +2790,68 @@
     } catch (_) { showToast('コピーに失敗しました'); }
   }
 
+  /* -------------------- コンボ攻略・リーチ一覧モーダル -------------------- */
+  function openComboGuide() {
+    AUDIO.click();
+    const listEl = $('combo-guide-list');
+    const sumEl = $('combo-guide-summary');
+    if (!listEl) return;
+
+    const hits = STATE.statsUnlocked ? evaluateCombos() : [];
+    const hitIds = new Set(hits.map((c) => c.id));
+    const tac = getComboTacticalStatus();
+    const reachMap = new Map((tac.reaches || []).map((r) => [r.id, r.need]));
+
+    const goodHits = hits.filter((c) => !c.bad);
+    const badHits = hits.filter((c) => c.bad);
+    const reachList = COMBOS.filter((c) => !c.bad && !hitIds.has(c.id) && reachMap.has(c.id));
+    const otherGood = COMBOS.filter((c) => !c.bad && !hitIds.has(c.id) && !reachMap.has(c.id));
+    const otherBad = COMBOS.filter((c) => c.bad && !hitIds.has(c.id));
+
+    if (sumEl) {
+      sumEl.textContent = `成立 ${goodHits.length} / ${COMBOS.filter((c) => !c.bad).length}${badHits.length ? ` (BAD ${badHits.length})` : ''}`;
+    }
+
+    const renderCard = (c, cls, badgeHtml) => `
+      <div class="combo-guide-card ${cls}">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-black ${c.bad ? 'text-[#FCA5A5]' : 'text-[#FFE033]'}">${c.name}</div>
+          ${badgeHtml}
+        </div>
+        <div class="text-[10px] font-bold text-slate-200 mt-0.5 leading-snug">${c.cond}</div>
+      </div>
+    `;
+
+    let html = '';
+    if (badHits.length > 0) {
+      html += `<div><span class="combo-guide-sec bg-[#450A0A] text-[#FCA5A5] border border-[#E60012]">発動中のBADコンボ（要注意）</span><div class="space-y-1.5">`;
+      html += badHits.map((c) => renderCard(c, 'is-bad', '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#E60012] text-white shrink-0">BAD発動</span>')).join('');
+      html += '</div></div>';
+    }
+    if (goodHits.length > 0) {
+      html += `<div><span class="combo-guide-sec bg-[#0E2A47] text-[#7DD3FC] border border-[#38BDF8]">発動確定コンボ (${goodHits.length})</span><div class="space-y-1.5">`;
+      html += goodHits.map((c) => renderCard(c, 'is-hit', '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#0284C7] text-white shrink-0">成立済</span>')).join('');
+      html += '</div></div>';
+    }
+    if (reachList.length > 0) {
+      html += `<div><span class="combo-guide-sec bg-[#422E08] text-[#FFE033] border border-[#F5C400]">リーチ中！あと少し (${reachList.length})</span><div class="space-y-1.5">`;
+      html += reachList.map((c) => renderCard(c, 'is-reach', `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#CA8A04] text-black shrink-0">あと ${reachMap.get(c.id)}</span>`)).join('');
+      html += '</div></div>';
+    }
+    html += `<div><span class="combo-guide-sec bg-[#1E293B] text-slate-300 border border-[#475569]">未成立の良コンボ (${otherGood.length})</span><div class="space-y-1.5">`;
+    html += otherGood.map((c) => renderCard(c, '', `<span class="text-[9px] font-num font-bold text-slate-400 shrink-0">+${c.score}pt</span>`)).join('');
+    html += '</div></div>';
+
+    if (otherBad.length > 0) {
+      html += `<div><span class="combo-guide-sec bg-[#2B1014] text-[#FCA5A5] border border-[#7F1D1D]">要注意BADコンボ (${otherBad.length})</span><div class="space-y-1.5">`;
+      html += otherBad.map((c) => renderCard(c, '', `<span class="text-[9px] font-num font-bold text-[#FCA5A5] shrink-0">${c.score}pt</span>`)).join('');
+      html += '</div></div>';
+    }
+
+    listEl.innerHTML = html;
+    $('modal-combo-guide').classList.add('active');
+  }
+
   /* -------------------- 図鑑 & 素材設定モーダル -------------------- */
   function openZukan() {
     AUDIO.click();
@@ -2871,6 +2991,23 @@
         await playAgeBannerForCurrentStep();
       });
       bind('btn-push', handlePush);
+      bind('btn-kiai', () => {
+        if (STATE.phase !== 'IDLE' || STATE.kiaiLeft <= 0 || STATE.stepIdx >= STEPS.length) return;
+        STATE.kiaiArmed = !STATE.kiaiArmed;
+        if (STATE.kiaiArmed) {
+          AUDIO.orbChange();
+          FX.setSideLed('tension');
+          vibrate(35);
+          showToast('気合の一撃セット！ UR/SSR大幅UP（ただしBAD率も上昇！）');
+        } else {
+          AUDIO.click();
+          FX.setSideLed(STATE.revengeActive ? 'tension' : '');
+          showToast('気合の一撃を解除しました');
+        }
+        renderAll();
+      });
+      bind('combo-reach-pill', openComboGuide);
+      bind('btn-combo-guide-close', () => { AUDIO.click(); $('modal-combo-guide').classList.remove('active'); });
       bind('btn-retry', async () => {
         if (STATE.phase !== 'IDLE' || STATE.retries <= 0 || !STATE.snapshot) return;
         STATE.phase = 'SPINNING';
@@ -2891,6 +3028,13 @@
         STATE.stepIdx++;
         await playAgeBannerForCurrentStep();
         maybeUpgradeNextOrb();
+        if (STATE.revengeActive && STATE.stepIdx < STEPS.length) {
+          FX.setSideLed('tension');
+          AUDIO.orbChange();
+          shakeCabinet();
+          showToast('逆襲の山形魂 覚醒！！ 次ターンUR/SSR率大幅UP！！');
+          renderAll();
+        }
       });
       bind('btn-birth-leap', async () => {
         if ($('btn-birth-leap').disabled || STATE.retries <= 0 || !STATE.snapshot) return;
@@ -2922,6 +3066,13 @@
         STATE.stepIdx++;
         await playAgeBannerForCurrentStep();
         maybeUpgradeNextOrb();
+        if (STATE.revengeActive && STATE.stepIdx < STEPS.length) {
+          FX.setSideLed('tension');
+          AUDIO.orbChange();
+          shakeCabinet();
+          showToast('逆襲の山形魂 覚醒！！ 次ターンUR/SSR率大幅UP！！');
+          renderAll();
+        }
       });
       bind('scouter-stage', () => { if (scouterRunning) scouterSkip = true; });
       bind('btn-kajo-enter', handleKajoEnter);
